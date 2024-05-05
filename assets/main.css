@@ -237,7 +237,8 @@ body {
   list-style-type: decimal;
 }
 .typography li {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
+  line-height: 1.62;
 }
 .typography li ul,
 .typography li ol {

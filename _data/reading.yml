@@ -1,5 +1,23 @@
 - name: Currently Reading
   children:
+    - name: 人生的枷锁
+      author: [英]毛姆
+      translator: 张柏然 / 张增健 / 倪俊
+      published: "2014-06-01"
+      url: "https://www.goodreads.com/book/show/69280729"
+- name: Reading list 2024
+  children:
+    - name: 禅与极简生活艺术
+      author: [日]枡野俊明
+      translator: [中]周志燕
+      published: "2018-03-01"
+      url: "https://www.goodreads.com/book/show/98041326"
+    - name: 我还能看到多少次满月升起
+      author: [日]坂本龙一
+      translator: [中]白荷
+      url: "https://www.goodreads.com/book/show/209519263"
+- name: Reading list 2022
+  children:
     - name: 置身事内：中国政府与经济发展
       author: 兰小欢
       url: "https://www.goodreads.com/book/show/58798820"

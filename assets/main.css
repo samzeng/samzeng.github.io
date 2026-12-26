@@ -16,13 +16,73 @@ html {
   box-sizing: inherit;
 }
 
+/* 中文正文专用思源宋体简版常用字（清华大学字频表前 1500 字 + 中文标点，
+   覆盖 96.5% 中文文本，495KB 可变字重；SIL OFL 1.1，授权见 OFL.txt）。
+   与站内具体文章解耦，新增文章无需重新打包；unicode-range 限 CJK，
+   英文和数字仍走系统无衬线字体，不会下载此文件。 */
+@font-face {
+  font-family: "Noto Serif SC Common";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/assets/fonts/noto-serif-sc/noto-serif-sc-common-1500.woff2") format("woff2");
+  unicode-range: U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF,
+    U+FE30-FE4F, U+FF00-FFEF;
+}
+
+/* ==========================================================================
+   Typography tokens — 依据《字体排版与页面结构》
+   ========================================================================== */
+:root {
+  /* 英文保持站点原有系统无衬线字体，不做任何替换 */
+  --font-latin: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Helvetica, Arial;
+  /* 中文界面字体：黑体，仅用于导航、日期、页脚等 UI */
+  --font-cjk-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei";
+  --font-sans: var(--font-latin), var(--font-cjk-ui), sans-serif,
+    Apple Color Emoji, "Segoe UI Emoji", "Segoe UI Symbol";
+  /* 中文正文：优先本地思源宋体，否则用 495KB 常用字简版；英文仍走 --font-latin */
+  --font-serif-cjk: "Noto Serif SC", "Noto Serif SC Common",
+    "Source Han Serif SC", "Songti SC", "STSong", "SimSun";
+  --font-body: var(--font-latin), var(--font-serif-cjk), var(--font-cjk-ui),
+    sans-serif, Apple Color Emoji, "Segoe UI Emoji", "Segoe UI Symbol";
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-11: 11px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-17: 17px; /* 宋体正文：细横需要稍大的字号保证清晰 */
+  --text-20: 20px;
+  --text-30: 30px;
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-body: 1.5;
+  --leading-cjk: 1.65; /* 宋体行间比黑体更松，笔画对比才有呼吸空间 */
+
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-16: 16px;
+  --space-22: 22px;
+  --space-24: 24px;
+  --space-48: 48px;
+
+  --measure-zh: 40ic;
+  --tracking-label: 0.09em;
+  --tracking-display: -0.03em;
+}
+
 body {
   color: #333;
-  font-size: 16px;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto,
-    Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji,
-    Segoe UI Symbol;
+  font-size: var(--text-17);
+  line-height: var(--leading-cjk);
+  font-weight: 400;
+  font-family: var(--font-body);
   background-color: #fff;
+  /* 宋体细横在 antialiased 下会更淡，保留系统默认渲染；英文仍用系统原字体 */
+  text-rendering: optimizeLegibility;
 }
 
 /**
@@ -34,7 +94,9 @@ body {
 }
 .site-content {
   padding: 60px 20px;
-  width: 640px;
+  width: 100%;
+  max-width: 680px; /* 回退：内容区 640px + 左右各 20px */
+  max-width: calc(var(--measure-zh) + 40px); /* 字号变化时间宽同步变化 */
 }
 
 /**
@@ -54,10 +116,11 @@ body {
   text-decoration: none;
   color: #fff;
   font-size: 24px;
+  font-family: var(--font-sans);
 }
 
 /**
- * Navigations
+ * Navigations：界面与元信息保持无衬线，正文用宋体
  */
 .site-nav {
   display: flex;
@@ -67,6 +130,10 @@ body {
   color: #333;
   text-decoration: none;
   text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: var(--text-13);
+  line-height: 1.45;
+  letter-spacing: var(--tracking-label);
 }
 .site-nav a.is-active {
   color: #000;
@@ -99,7 +166,8 @@ body {
   padding-left: 20px;
   padding-bottom: 20px;
   color: #ababab;
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-size: var(--text-11);
 }
 .site-copyright a,
 .site-copyright:active {
@@ -119,7 +187,12 @@ body {
   margin-bottom: 0;
 }
 .post__title {
-  font-size: 24px;
+  margin-block-end: var(--space-6); /* 上宽下紧：标题归属紧跟其后的元信息 */
+  font-size: var(--text-30);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  font-weight: 600;
+  text-wrap: balance;
 }
 .post__title a,
 .post__title a:active,
@@ -128,7 +201,13 @@ body {
   text-decoration: none;
 }
 .post__time {
-  font-size: 12px;
+  display: block;
+  font-family: var(--font-sans);
+  font-size: var(--text-11);
+  line-height: 1.45;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   color: #999;
 }
 
@@ -136,8 +215,19 @@ body {
  * typography
  */
 .typography {
-  margin-top: 20px;
-  font-size: 16px;
+  margin-top: var(--space-24);
+  font-family: var(--font-body); /* 中文宋体，英文保持系统无衬线 */
+  font-size: var(--text-17);
+  line-height: var(--leading-cjk);
+  font-weight: 400;
+  text-wrap: pretty; /* 减少最后一行孤字（Runt） */
+}
+/* 英文段落/片段：回到原英文字号与紧凑行高，避免被中文宋体的 17px/1.65 放大 */
+.typography[lang="en"],
+.typography :lang(en) {
+  font-family: var(--font-sans);
+  font-size: var(--text-16);
+  line-height: var(--leading-body);
 }
 .typography em {
   position: relative;
@@ -161,42 +251,50 @@ body {
 .typography abbr {
   cursor: help;
 }
+/* 层级主要靠间距：上宽下紧，不叠加载体样式 */
 .typography h2 {
-  margin-top: 40px;
-  font-size: 22px;
-}
-.typography h2 + .typography h3 {
-  margin-top: 1px;
+  margin-top: var(--space-48);
+  margin-bottom: var(--space-16);
+  font-size: var(--text-20);
+  line-height: var(--leading-snug);
+  letter-spacing: -0.01em;
+  font-weight: 600;
+  text-wrap: balance;
 }
 .typography h3 {
-  margin-top: 25px;
-  color: #333;
-}
-.typography h3 + .typography h4 {
-  margin-top: -1px;
+  margin-top: 36px;
+  margin-bottom: 12px;
+  font-size: var(--text-16);
+  line-height: var(--leading-body);
+  font-weight: 700;
+  color: inherit;
+  text-wrap: balance;
 }
 .typography h4,
 .typography h5,
 .typography h6 {
-  margin-top: 21px;
-  color: #666;
+  margin-top: var(--space-22);
+  margin-bottom: var(--space-6);
+  font-size: var(--text-15);
+  line-height: var(--leading-body);
+  font-weight: 700;
+  color: inherit;
+  text-wrap: balance;
 }
 .typography p {
-  margin-top: 28px;
-  line-height: 1.62;
-}
-.typography p:first-child {
-  margin-top: 0;
+  margin: 0 0 var(--space-16);
+  line-height: var(--leading-cjk);
+  text-wrap: pretty;
 }
 .typography img.w-full {
   width: 100%;
 }
+/* 引用靠缩进与留白区分，不用装饰线 */
 .typography blockquote {
-  margin-top: 26px;
-  padding-right: 30px;
-  padding-left: 30px;
+  margin: var(--space-24) 0;
+  padding-left: var(--space-24);
   color: #666;
-  border-left: 3px solid #eee;
+  border-left: 0;
 }
 .typography a {
   color: #000;
@@ -237,8 +335,8 @@ body {
   list-style-type: decimal;
 }
 .typography li {
-  margin-bottom: 4px;
-  line-height: 1.62;
+  margin-bottom: var(--space-4);
+  line-height: var(--leading-cjk);
 }
 .typography li ul,
 .typography li ol {
@@ -252,24 +350,47 @@ body {
 .typography li ul ul {
   list-style-type: circle;
 }
+/* 章节分隔改用大段留白，去掉 "..." 装饰 */
 .typography hr {
   display: block;
-  margin-top: 42px;
-  margin-bottom: 32px;
-  text-align: center;
+  height: 0;
+  margin: var(--space-48) 0;
   border: 0;
 }
 .typography hr:before {
-  position: relative;
-  top: -35px;
-  color: #666;
-  letter-spacing: 0.5em;
-  font-size: 28px;
-  content: "...";
+  content: none;
 }
 .typography :target {
   color: #000;
 }
 .typography details summary {
   cursor: pointer;
+}
+
+/* 行内代码按视觉大小缩一档；数字等宽对齐 */
+.typography :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+.typography pre,
+.typography code,
+.typography kbd,
+.typography .tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 中英之间自动留白（Chrome 140 / Safari 18.4 / Firefox 145 起支持） */
+@supports (text-autospace: normal) {
+  :lang(zh) {
+    text-autospace: normal;
+  }
+}
+
+@supports not (text-wrap: balance) {
+  .post__title,
+  .typography h2,
+  .typography h3,
+  .typography h4 {
+    text-wrap: pretty;
+  }
 }

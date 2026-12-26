@@ -363,8 +363,32 @@ body {
 .typography :target {
   color: #000;
 }
+/* Table of Contents：目录是导航 UI，用大段留白与正文分层（内紧外松，不加分隔线） */
+.typography details {
+  margin-bottom: var(--space-48);
+  font-family: var(--font-sans);
+  font-size: var(--text-14);
+  line-height: var(--leading-body);
+}
 .typography details summary {
   cursor: pointer;
+  color: #666;
+  font-size: var(--text-13);
+  line-height: 1.45;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.typography details ol {
+  margin: var(--space-6) 0 0 0;
+  padding-left: 20px;
+}
+.typography details li {
+  margin-bottom: var(--space-4);
+}
+/* 目录项不加正文链接的 { } 装饰 */
+.typography details a:before,
+.typography details a:after {
+  content: none;
 }
 
 /* 行内代码按视觉大小缩一档；数字等宽对齐 */
